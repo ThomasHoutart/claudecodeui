@@ -721,6 +721,27 @@ export function useSidebarController({
     }
   }, [fetchArchivedSessions, onSessionDelete, sessionDeleteConfirmation, t]);
 
+  const archiveSession = useCallback(async (_projectId: string | null, sessionId: string) => {
+    try {
+      const response = await api.deleteSession(sessionId, false);
+
+      if (response.ok) {
+        onSessionDelete?.(sessionId);
+        await fetchArchivedSessions();
+      } else {
+        const errorText = await response.text();
+        console.error('[Sidebar] Failed to archive session:', {
+          status: response.status,
+          error: errorText,
+        });
+        alert(t('messages.deleteSessionFailed'));
+      }
+    } catch (error) {
+      console.error('[Sidebar] Error archiving session:', error);
+      alert(t('messages.deleteSessionError'));
+    }
+  }, [fetchArchivedSessions, onSessionDelete, t]);
+
   const requestProjectDelete = useCallback(
     (project: Project) => {
       setDeleteConfirmation({
@@ -929,6 +950,7 @@ export function useSidebarController({
     saveProjectName,
     showDeleteSessionConfirmation,
     confirmDeleteSession,
+    archiveSession,
     requestProjectDelete,
     confirmDeleteProject,
     handleProjectSelect,
